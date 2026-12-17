@@ -1,7 +1,9 @@
 name: Build exe
 on:
   push:
-  workflow_dispatch:
+    branches: [screenshot]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: windows-latest
@@ -18,7 +20,11 @@ jobs:
           Get-ChildItem ff -Recurse -Include ffmpeg.exe,ffprobe.exe | Copy-Item -Destination src/Siropx.App/ffmpeg
       - name: Publish
         run: dotnet publish src/Siropx.App/Siropx.App.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: SiropxEditor-win-x64
-          path: dist/
+      - name: Run the app and take a screenshot
+        shell: powershell
+        run: ./shot.ps1
+      - name: Save screenshot
+        shell: bash
+        run: |
+          git config user.name ci && git config user.email ci@users.noreply.github.com
+          git add -f startup.png screenshot.png && git commit -m "screenshot [skip ci]" && git push origin HEAD:screenshot
