@@ -1,0 +1,399 @@
+<Window x:Class="Siropx.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Siropx.UI"
+        Title="{Binding WindowTitle}" Width="1650" Height="960" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen" Background="{StaticResource Bg}" Foreground="{StaticResource Text}"
+        FontFamily="Segoe UI" FontSize="12">
+  <Window.Resources>
+    <local:PathToImageConverter x:Key="PathToImage"/>
+    <local:InverseBoolToVisibilityConverter x:Key="InvB2V"/>
+    <BooleanToVisibilityConverter x:Key="B2V"/>
+  </Window.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
+      <RowDefinition Height="*" MinHeight="260"/>
+      <RowDefinition Height="6"/>
+      <RowDefinition Height="300" MinHeight="170"/>
+      <RowDefinition Height="26"/>
+    </Grid.RowDefinitions>
+
+    <!-- ============ TOP BAR ============ -->
+    <Border Grid.Row="0" Background="{StaticResource Bg2}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="8,6">
+      <StackPanel Orientation="Horizontal">
+        <Border Background="{StaticResource Accent}" CornerRadius="6" Width="34" Height="30" Margin="0,0,8,0">
+          <TextBlock Text="SP" FontWeight="Black" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+        <TextBlock Text="SIROPX EDITOR" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="0,0,16,0"/>
+        <Button Content="New" Command="{Binding NewCommand}"/>
+        <Button Content="Open" Command="{Binding OpenCommand}"/>
+        <Button Content="Save" Command="{Binding SaveCommand}"/>
+        <Button Content="Save As" Command="{Binding SaveAsCommand}"/>
+        <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,2"/>
+        <Button Content="Import" Command="{Binding ImportCommand}" Style="{StaticResource Primary}"/>
+        <Button Content="Undo" Command="{Binding UndoCommand}"/>
+        <Button Content="Redo" Command="{Binding RedoCommand}"/>
+        <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,2"/>
+        <Button Content="Split (S)" Command="{Binding SplitCommand}"/>
+        <Button Content="Delete" Command="{Binding DeleteCommand}"/>
+        <Button Content="Ripple Delete" Command="{Binding RippleDeleteCommand}"/>
+        <Button Content="Add Text" Command="{Binding AddTextCommand}"/>
+        <CheckBox Content="Snap" IsChecked="{Binding SnapEnabled}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+        <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,2"/>
+        <Button Content="Render Preview" Command="{Binding RenderPreviewCommand}"/>
+        <Button Content="EXPORT" Command="{Binding ExportCommand}" Style="{StaticResource Primary}"/>
+      </StackPanel>
+    </Border>
+
+    <!-- ============ MAIN AREA ============ -->
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="310" MinWidth="220"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="*" MinWidth="400"/>
+        <ColumnDefinition Width="5"/>
+        <ColumnDefinition Width="330" MinWidth="250"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- LEFT: media + effects -->
+      <TabControl Grid.Column="0">
+        <TabItem Header="Project Media">
+          <Grid Margin="8">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <WrapPanel>
+              <Button Content="Import" Command="{Binding ImportCommand}" Style="{StaticResource Primary}"/>
+              <Button Content="Add to Timeline" Command="{Binding AddToTimelineCommand}"/>
+              <Button Content="Make Proxy" Command="{Binding MakeProxyCommand}"/>
+              <Button Content="Relink" Command="{Binding RelinkCommand}"/>
+            </WrapPanel>
+            <ListBox x:Name="MediaList" Grid.Row="1" Margin="0,6" ItemsSource="{Binding MediaItems}"
+                     SelectedItem="{Binding SelectedMedia, Mode=TwoWay}" MouseDoubleClick="MediaList_DoubleClick">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="76"/>
+                      <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Background="Black" Width="72" Height="42" CornerRadius="3">
+                      <Image Source="{Binding ThumbPath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="6,0,0,0" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                      <TextBlock Text="{Binding Info}" Foreground="{StaticResource Muted}" FontSize="10" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                  </Grid>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+            <CheckBox Grid.Row="2" Content="Use proxies for preview (faster)" IsChecked="{Binding UseProxyPreview}"/>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Effects">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+              <TextBlock Text="VIDEO EFFECTS  (select a clip first)" Style="{StaticResource Heading}" Margin="0,0,0,4"/>
+              <WrapPanel>
+                <Button Style="{StaticResource Chip}" Content="Blur" Command="{Binding AddEffectCommand}" CommandParameter="Blur"/>
+                <Button Style="{StaticResource Chip}" Content="Grayscale" Command="{Binding AddEffectCommand}" CommandParameter="Grayscale"/>
+                <Button Style="{StaticResource Chip}" Content="Sepia" Command="{Binding AddEffectCommand}" CommandParameter="Sepia"/>
+                <Button Style="{StaticResource Chip}" Content="Negative" Command="{Binding AddEffectCommand}" CommandParameter="Negative"/>
+                <Button Style="{StaticResource Chip}" Content="Vignette" Command="{Binding AddEffectCommand}" CommandParameter="Vignette"/>
+                <Button Style="{StaticResource Chip}" Content="Sharpen" Command="{Binding AddEffectCommand}" CommandParameter="Sharpen"/>
+                <Button Style="{StaticResource Chip}" Content="Flip H" Command="{Binding AddEffectCommand}" CommandParameter="FlipH"/>
+                <Button Style="{StaticResource Chip}" Content="Flip V" Command="{Binding AddEffectCommand}" CommandParameter="FlipV"/>
+                <Button Style="{StaticResource Chip}" Content="Film Noise" Command="{Binding AddEffectCommand}" CommandParameter="Noise"/>
+                <Button Style="{StaticResource Chip}" Content="Pixelate" Command="{Binding AddEffectCommand}" CommandParameter="Pixelate"/>
+                <Button Style="{StaticResource Chip}" Content="RGB Split" Command="{Binding AddEffectCommand}" CommandParameter="RgbSplit"/>
+                <Button Style="{StaticResource Chip}" Content="Warm" Command="{Binding AddEffectCommand}" CommandParameter="Warm"/>
+                <Button Style="{StaticResource Chip}" Content="Cool" Command="{Binding AddEffectCommand}" CommandParameter="Cool"/>
+                <Button Style="{StaticResource Chip}" Content="Vintage" Command="{Binding AddEffectCommand}" CommandParameter="Vintage"/>
+              </WrapPanel>
+
+              <TextBlock Text="TRANSITIONS  (applied to the start of the selected clip)" Style="{StaticResource Heading}"/>
+              <WrapPanel>
+                <Button Style="{StaticResource Chip}" Content="None" Command="{Binding ApplyTransitionCommand}" CommandParameter="None"/>
+                <Button Style="{StaticResource Chip}" Content="Fade" Command="{Binding ApplyTransitionCommand}" CommandParameter="Fade"/>
+                <Button Style="{StaticResource Chip}" Content="Dip to Black" Command="{Binding ApplyTransitionCommand}" CommandParameter="DipToBlack"/>
+                <Button Style="{StaticResource Chip}" Content="Dip to White" Command="{Binding ApplyTransitionCommand}" CommandParameter="DipToWhite"/>
+                <Button Style="{StaticResource Chip}" Content="Slide Left" Command="{Binding ApplyTransitionCommand}" CommandParameter="SlideLeft"/>
+                <Button Style="{StaticResource Chip}" Content="Slide Right" Command="{Binding ApplyTransitionCommand}" CommandParameter="SlideRight"/>
+                <Button Style="{StaticResource Chip}" Content="Slide Up" Command="{Binding ApplyTransitionCommand}" CommandParameter="SlideUp"/>
+                <Button Style="{StaticResource Chip}" Content="Slide Down" Command="{Binding ApplyTransitionCommand}" CommandParameter="SlideDown"/>
+                <Button Style="{StaticResource Chip}" Content="Zoom In" Command="{Binding ApplyTransitionCommand}" CommandParameter="ZoomIn"/>
+                <Button Style="{StaticResource Chip}" Content="Wipe Left" Command="{Binding ApplyTransitionCommand}" CommandParameter="WipeLeft"/>
+                <Button Style="{StaticResource Chip}" Content="Wipe Right" Command="{Binding ApplyTransitionCommand}" CommandParameter="WipeRight"/>
+                <Button Style="{StaticResource Chip}" Content="Wipe Up" Command="{Binding ApplyTransitionCommand}" CommandParameter="WipeUp"/>
+                <Button Style="{StaticResource Chip}" Content="Wipe Down" Command="{Binding ApplyTransitionCommand}" CommandParameter="WipeDown"/>
+                <Button Style="{StaticResource Chip}" Content="Iris" Command="{Binding ApplyTransitionCommand}" CommandParameter="Iris"/>
+              </WrapPanel>
+              <TextBlock Margin="2,8,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                         Text="Tip: for a cross-dissolve put two clips on different tracks so they overlap, and give the upper one a Fade. The out-transition can be set in the Properties tab."/>
+
+              <TextBlock Text="TEXT" Style="{StaticResource Heading}"/>
+              <Button Style="{StaticResource Chip}" Content="Add Text at Playhead" Command="{Binding AddTextCommand}" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+
+      <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" Background="{StaticResource Bg}"/>
+
+      <!-- CENTER: monitors -->
+      <Grid Grid.Column="2" Margin="4,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="6"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Source monitor -->
+        <Grid Grid.Column="0">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <TextBlock Text="SOURCE MONITOR" Foreground="{StaticResource Muted}" FontWeight="Bold" Margin="4,6"/>
+          <Border Grid.Row="1" Background="Black" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="4">
+            <MediaElement x:Name="SourcePlayer" LoadedBehavior="Manual" UnloadedBehavior="Manual"
+                          ScrubbingEnabled="True" Stretch="Uniform" MediaOpened="SourcePlayer_MediaOpened"/>
+          </Border>
+          <Slider x:Name="SourceSlider" Grid.Row="2" Margin="2,6,2,0" Minimum="0" Maximum="1" ValueChanged="SourceSlider_ValueChanged"/>
+          <WrapPanel Grid.Row="3" HorizontalAlignment="Center">
+            <Button Content="Play / Pause" Click="SourcePlay_Click"/>
+            <Button Content="Mark In (I)" Click="MarkIn_Click"/>
+            <Button Content="Mark Out (O)" Click="MarkOut_Click"/>
+            <Button Content="Insert" Command="{Binding AddToTimelineCommand}" Style="{StaticResource Primary}"/>
+            <TextBlock Text="{Binding MarkText}" VerticalAlignment="Center" Margin="8,0" Foreground="{StaticResource Muted}"/>
+          </WrapPanel>
+        </Grid>
+
+        <!-- Program monitor -->
+        <Grid Grid.Column="2">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <DockPanel Margin="4,6">
+            <TextBlock Text="PROGRAM MONITOR" Foreground="{StaticResource Muted}" FontWeight="Bold"/>
+            <TextBlock DockPanel.Dock="Right" HorizontalAlignment="Right" FontFamily="Consolas" FontSize="14">
+              <Run Text="{Binding Timecode, Mode=OneWay}"/><Run Text=" / " Foreground="#666680"/><Run Text="{Binding TotalTimecode, Mode=OneWay}" Foreground="#9A9AB5"/>
+            </TextBlock>
+          </DockPanel>
+          <Border Grid.Row="1" Background="Black" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="4">
+            <Grid>
+              <Image Source="{Binding ProgramFramePath, Converter={StaticResource PathToImage}}" Stretch="Uniform"/>
+              <MediaElement x:Name="ProgramPlayer" LoadedBehavior="Manual" UnloadedBehavior="Manual" Stretch="Uniform"
+                            Visibility="Collapsed" MediaEnded="ProgramPlayer_MediaEnded"/>
+            </Grid>
+          </Border>
+          <WrapPanel Grid.Row="2" HorizontalAlignment="Center" Margin="0,6,0,0">
+            <Button Content="|&lt;" Command="{Binding GoStartCommand}" ToolTip="Go to start (Home)"/>
+            <Button Content="&lt;" Command="{Binding StepCommand}" CommandParameter="-1" ToolTip="Back 1 frame (Left)"/>
+            <Button Content="Play / Pause (Space)" Click="ProgramPlay_Click" Style="{StaticResource Primary}"
+                    ToolTip="Renders a low-res preview from the playhead, then plays it"/>
+            <Button Content="&gt;" Command="{Binding StepCommand}" CommandParameter="1" ToolTip="Forward 1 frame (Right)"/>
+            <Button Content="&gt;|" Command="{Binding GoEndCommand}" ToolTip="Go to end (End)"/>
+          </WrapPanel>
+        </Grid>
+      </Grid>
+
+      <GridSplitter Grid.Column="3" HorizontalAlignment="Stretch" Background="{StaticResource Bg}"/>
+
+      <!-- RIGHT: properties / mixer / export -->
+      <TabControl Grid.Column="4">
+        <TabItem Header="Properties">
+          <Grid>
+            <TextBlock Text="Select a clip on the timeline to edit it." Foreground="{StaticResource Muted}" Margin="14"
+                       TextWrapping="Wrap" Visibility="{Binding HasSelectedClip, Converter={StaticResource InvB2V}}"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding HasSelectedClip, Converter={StaticResource B2V}}">
+              <StackPanel Margin="10" DataContext="{Binding SelectedClip}">
+                <TextBlock Text="CLIP" Style="{StaticResource Heading}" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+                <TextBlock Foreground="{StaticResource Muted}" Margin="0,4">
+                  <Run Text="Start "/><Run Text="{Binding StartText, Mode=OneWay}"/><Run Text="    Length "/><Run Text="{Binding DurationText, Mode=OneWay}"/>
+                </TextBlock>
+
+                <StackPanel Visibility="{Binding IsMedia, Converter={StaticResource B2V}}">
+                  <local:PropSlider Label="Speed" Minimum="0.25" Maximum="4" Value="{Binding Speed, Mode=TwoWay}" Format="0.00x"/>
+                </StackPanel>
+
+                <TextBlock Text="TRANSFORM" Style="{StaticResource Heading}"/>
+                <local:PropSlider Label="Opacity" Minimum="0" Maximum="1" Value="{Binding Opacity, Mode=TwoWay}" Format="0.00"/>
+                <local:PropSlider Label="Scale" Minimum="0.1" Maximum="3" Value="{Binding Scale, Mode=TwoWay}" Format="0.00"/>
+                <local:PropSlider Label="Position X" Minimum="-1000" Maximum="1000" Value="{Binding PosX, Mode=TwoWay}" Format="0"/>
+                <local:PropSlider Label="Position Y" Minimum="-600" Maximum="600" Value="{Binding PosY, Mode=TwoWay}" Format="0"/>
+                <local:PropSlider Label="Rotation" Minimum="-180" Maximum="180" Value="{Binding Rotation, Mode=TwoWay}" Format="0"/>
+
+                <StackPanel Visibility="{Binding IsMedia, Converter={StaticResource B2V}}">
+                  <TextBlock Text="COLOR" Style="{StaticResource Heading}"/>
+                  <local:PropSlider Label="Brightness" Minimum="-0.5" Maximum="0.5" Value="{Binding Brightness, Mode=TwoWay}" Format="0.00"/>
+                  <local:PropSlider Label="Contrast" Minimum="0" Maximum="2" Value="{Binding Contrast, Mode=TwoWay}" Format="0.00"/>
+                  <local:PropSlider Label="Saturation" Minimum="0" Maximum="3" Value="{Binding Saturation, Mode=TwoWay}" Format="0.00"/>
+
+                  <TextBlock Text="AUDIO" Style="{StaticResource Heading}"/>
+                  <local:PropSlider Label="Volume" Minimum="0" Maximum="2" Value="{Binding Volume, Mode=TwoWay}" Format="0.00"/>
+                  <local:PropSlider Label="Fade in (s)" Minimum="0" Maximum="5" Value="{Binding AudioFadeIn, Mode=TwoWay}" Format="0.0"/>
+                  <local:PropSlider Label="Fade out (s)" Minimum="0" Maximum="5" Value="{Binding AudioFadeOut, Mode=TwoWay}" Format="0.0"/>
+                </StackPanel>
+
+                <TextBlock Text="TRANSITIONS" Style="{StaticResource Heading}"/>
+                <TextBlock Text="In" Foreground="{StaticResource Muted}"/>
+                <ComboBox ItemsSource="{Binding DataContext.TransitionTypes, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectedItem="{Binding TransitionIn, Mode=TwoWay}"/>
+                <TextBlock Text="Out" Foreground="{StaticResource Muted}"/>
+                <ComboBox ItemsSource="{Binding DataContext.TransitionTypes, RelativeSource={RelativeSource AncestorType=Window}}"
+                          SelectedItem="{Binding TransitionOut, Mode=TwoWay}"/>
+                <local:PropSlider Label="Duration (s)" Minimum="0.1" Maximum="3" Value="{Binding TransitionDuration, Mode=TwoWay}" Format="0.00"/>
+
+                <StackPanel Visibility="{Binding IsText, Converter={StaticResource B2V}}">
+                  <TextBlock Text="TEXT / GRAPHICS" Style="{StaticResource Heading}"/>
+                  <TextBox Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" MinHeight="60" TextWrapping="Wrap"/>
+                  <local:PropSlider Label="Font size" Minimum="12" Maximum="300" Value="{Binding FontSize, Mode=TwoWay}" Format="0"/>
+                  <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="96"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Color (#RRGGBB)" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Text="{Binding Color, UpdateSourceTrigger=LostFocus}"/>
+                  </Grid>
+                  <Grid Margin="0,4">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="96"/><ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Font (file name)" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+                    <TextBox Grid.Column="1" Text="{Binding FontName, UpdateSourceTrigger=LostFocus}" ToolTip="Name of a .ttf in C:\Windows\Fonts without extension, e.g. arial, impact, segoeui, arialbd"/>
+                  </Grid>
+                  <CheckBox Content="Background box" IsChecked="{Binding TextBox, Mode=TwoWay}"/>
+                  <CheckBox Content="Shadow" IsChecked="{Binding TextShadow, Mode=TwoWay}"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsMedia, Converter={StaticResource B2V}}">
+                  <TextBlock Text="APPLIED EFFECTS" Style="{StaticResource Heading}"/>
+                  <ItemsControl ItemsSource="{Binding Effects}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border Background="{StaticResource Panel2}" CornerRadius="5" Padding="8,4" Margin="0,2">
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="x" Padding="7,1"
+                                    Command="{Binding DataContext.RemoveEffectCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"/>
+                            <StackPanel>
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                              <local:PropSlider Label="Amount" Minimum="0" Maximum="10" Value="{Binding Amount, Mode=TwoWay}" Format="0.0"
+                                                Visibility="{Binding HasAmount, Converter={StaticResource B2V}}"/>
+                            </StackPanel>
+                          </DockPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </Grid>
+        </TabItem>
+
+        <TabItem Header="Audio Mixer">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="10">
+              <TextBlock Text="TRACKS" Style="{StaticResource Heading}" Margin="0,0,0,4"/>
+              <ItemsControl ItemsSource="{Binding Tracks}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Border Background="{StaticResource Panel2}" CornerRadius="5" Padding="8,6" Margin="0,3">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" FontWeight="Bold"/>
+                        <local:PropSlider Label="Volume" Minimum="0" Maximum="2" Value="{Binding Volume, Mode=TwoWay}" Format="0.00"/>
+                        <WrapPanel>
+                          <CheckBox Content="Mute" IsChecked="{Binding Muted, Mode=TwoWay}"/>
+                          <CheckBox Content="Hide video" IsChecked="{Binding Hidden, Mode=TwoWay}"
+                                    Visibility="{Binding IsAudio, Converter={StaticResource InvB2V}}"/>
+                          <CheckBox Content="Lock" IsChecked="{Binding Locked, Mode=TwoWay}"/>
+                        </WrapPanel>
+                      </StackPanel>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="MASTER" Style="{StaticResource Heading}"/>
+              <local:PropSlider Label="Master volume" Minimum="0" Maximum="2" Value="{Binding MasterVolume, Mode=TwoWay}" Format="0.00"/>
+              <TextBlock Margin="0,10,0,0" TextWrapping="Wrap" Foreground="{StaticResource Muted}"
+                         Text="Levels are applied when previews / exports are rendered. There are no live level meters in this version."/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+
+        <TabItem Header="Export">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="12">
+              <TextBlock Text="FORMAT" Style="{StaticResource Heading}" Margin="0,0,0,2"/>
+              <ComboBox ItemsSource="{Binding Containers}" SelectedItem="{Binding Export.Container, Mode=TwoWay}"/>
+              <TextBlock Text="RESOLUTION" Style="{StaticResource Heading}"/>
+              <ComboBox ItemsSource="{Binding Resolutions}" SelectedItem="{Binding SelectedResolution, Mode=TwoWay}"/>
+              <TextBlock Text="FRAME RATE" Style="{StaticResource Heading}"/>
+              <ComboBox ItemsSource="{Binding FrameRates}" SelectedItem="{Binding Export.Fps, Mode=TwoWay}"/>
+              <TextBlock Text="VIDEO CODEC" Style="{StaticResource Heading}"/>
+              <ComboBox ItemsSource="{Binding Codecs}" SelectedItem="{Binding Export.Codec, Mode=TwoWay}"/>
+              <TextBlock Text="ENCODER  (NVENC / QSV / AMF need a matching GPU)" Style="{StaticResource Heading}"/>
+              <ComboBox ItemsSource="{Binding Encoders}" SelectedItem="{Binding Export.Encoder, Mode=TwoWay}"/>
+              <TextBlock Text="CPU PRESET" Style="{StaticResource Heading}"/>
+              <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding Export.Preset, Mode=TwoWay}"/>
+              <TextBlock Text="QUALITY  (lower = better, bigger file)" Style="{StaticResource Heading}"/>
+              <local:PropSlider Label="CRF / CQ" Minimum="14" Maximum="32" Value="{Binding Export.Quality, Mode=TwoWay}" Format="0"/>
+              <local:PropSlider Label="Audio kbps" Minimum="96" Maximum="320" Value="{Binding Export.AudioKbps, Mode=TwoWay}" Format="0"/>
+
+              <Button Content="EXPORT VIDEO" Command="{Binding ExportCommand}" Style="{StaticResource Primary}" Margin="0,16,0,4" Padding="10,10"/>
+              <Button Content="Cancel export" Command="{Binding CancelExportCommand}"/>
+              <ProgressBar Height="14" Minimum="0" Maximum="1" Value="{Binding ExportProgress, Mode=OneWay}" Margin="0,10,0,0"
+                           Foreground="{StaticResource Accent}" Background="{StaticResource Bg}"/>
+            </StackPanel>
+          </ScrollViewer>
+        </TabItem>
+      </TabControl>
+    </Grid>
+
+    <GridSplitter Grid.Row="2" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="{StaticResource Bg}"/>
+
+    <!-- ============ TIMELINE ============ -->
+    <Grid Grid.Row="3">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+      <Border Background="{StaticResource Bg2}" Padding="6,3">
+        <StackPanel Orientation="Horizontal">
+          <Button Content="+ Video track" Command="{Binding AddVideoTrackCommand}"/>
+          <Button Content="+ Audio track" Command="{Binding AddAudioTrackCommand}"/>
+          <Button Content="- Track" Command="{Binding RemoveTrackCommand}"/>
+          <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,2"/>
+          <Button Content="Zoom -" Command="{Binding ZoomCommand}" CommandParameter="out"/>
+          <Button Content="Zoom +" Command="{Binding ZoomCommand}" CommandParameter="in"/>
+          <Button Content="Fit" Command="{Binding ZoomCommand}" CommandParameter="fit"/>
+          <TextBlock Text="Ctrl + wheel = zoom,  wheel = scroll.  Drag clip edges to trim, drag clips to move (snaps)."
+                     Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        </StackPanel>
+      </Border>
+      <local:TimelineControl x:Name="Timeline" Grid.Row="1"/>
+    </Grid>
+
+    <!-- ============ STATUS ============ -->
+    <Border Grid.Row="4" Background="{StaticResource Bg2}" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="10,0">
+      <DockPanel VerticalAlignment="Center">
+        <ProgressBar DockPanel.Dock="Right" Width="160" Height="10" Minimum="0" Maximum="1" Value="{Binding ExportProgress, Mode=OneWay}"
+                     Foreground="{StaticResource Accent}" Background="{StaticResource Bg}"/>
+        <TextBlock Text="{Binding Status}" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+    </Border>
+  </Grid>
+</Window>

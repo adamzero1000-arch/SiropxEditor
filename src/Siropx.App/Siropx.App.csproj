@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SiropxEditor</AssemblyName>
+    <RootNamespace>Siropx.UI</RootNamespace>
+    <LangVersion>12.0</LangVersion>
+    <!-- single-file friendly -->
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Siropx.Core\Siropx.Core.csproj" />
+  </ItemGroup>
+
+  <!-- Put ffmpeg.exe + ffprobe.exe in src\Siropx.App\ffmpeg\ and they are copied next to the exe
+       (kept OUTSIDE the single-file bundle so they can run). -->
+  <ItemGroup>
+    <None Include="ffmpeg\**\*" Link="ffmpeg\%(RecursiveDir)%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
+          ExcludeFromSingleFile="true" />
+  </ItemGroup>
+</Project>

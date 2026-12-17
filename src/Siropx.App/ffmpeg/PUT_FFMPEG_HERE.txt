@@ -1,0 +1,3 @@
+Download a Windows build of FFmpeg (e.g. "ffmpeg-release-full" from https://www.gyan.dev/ffmpeg/builds/)
+and copy ffmpeg.exe AND ffprobe.exe into this folder.
+They are copied next to SiropxEditor.exe on build/publish.

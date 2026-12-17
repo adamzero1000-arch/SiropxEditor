@@ -1,0 +1,36 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{FEDB1B86-3EF1-4BF7-8CBC-E21B6C012BD0}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siropx.Core", "src\Siropx.Core\Siropx.Core.csproj", "{467542B3-C084-4F6B-B753-368491AFFEC9}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{FF783498-F3E4-437F-9A3F-E81CD0784D97}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Siropx.SmokeTest", "tests\Siropx.SmokeTest\Siropx.SmokeTest.csproj", "{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{467542B3-C084-4F6B-B753-368491AFFEC9}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{467542B3-C084-4F6B-B753-368491AFFEC9}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{467542B3-C084-4F6B-B753-368491AFFEC9}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{467542B3-C084-4F6B-B753-368491AFFEC9}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{467542B3-C084-4F6B-B753-368491AFFEC9} = {FEDB1B86-3EF1-4BF7-8CBC-E21B6C012BD0}
+		{5F82EC46-D949-4DB4-9A5F-BCC101CCF1C1} = {FF783498-F3E4-437F-9A3F-E81CD0784D97}
+	EndGlobalSection
+EndGlobal
