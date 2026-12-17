@@ -373,6 +373,11 @@
       </Grid.RowDefinitions>
       <Border Background="{StaticResource Bg2}" Padding="6,3">
         <StackPanel Orientation="Horizontal">
+          <RadioButton Content="Select (V)" GroupName="tool" IsChecked="{Binding SelectTool}"
+                       Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="2,0,10,0"/>
+          <RadioButton Content="Razor (C)" GroupName="tool" IsChecked="{Binding RazorTool, Mode=TwoWay}"
+                       Foreground="{StaticResource Text}" VerticalAlignment="Center" Margin="0,0,6,0"/>
+          <Rectangle Width="1" Fill="{StaticResource Line}" Margin="8,2"/>
           <Button Content="+ Video track" Command="{Binding AddVideoTrackCommand}"/>
           <Button Content="+ Audio track" Command="{Binding AddAudioTrackCommand}"/>
           <Button Content="- Track" Command="{Binding RemoveTrackCommand}"/>
@@ -380,7 +385,7 @@
           <Button Content="Zoom -" Command="{Binding ZoomCommand}" CommandParameter="out"/>
           <Button Content="Zoom +" Command="{Binding ZoomCommand}" CommandParameter="in"/>
           <Button Content="Fit" Command="{Binding ZoomCommand}" CommandParameter="fit"/>
-          <TextBlock Text="Ctrl + wheel = zoom,  wheel = scroll.  Drag clip edges to trim, drag clips to move (snaps)."
+          <TextBlock Text="Drag media, effects and transitions onto the timeline.  Ctrl + wheel = zoom."
                      Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
         </StackPanel>
       </Border>

@@ -44,6 +44,11 @@ public partial class MainWindow : Window
         };
         Closing += OnClosing;
         KeyDown += OnKeyDownHandler;
+        PreviewMouseLeftButtonDown += DragStart_MouseDown;
+        PreviewMouseMove += DragStart_MouseMove;
+        AllowDrop = true;
+        DragOver += Files_DragOver;
+        Drop += Files_Drop;
     }
 
     void OnClosing(object? sender, CancelEventArgs e)
@@ -161,6 +166,56 @@ public partial class MainWindow : Window
         }
     }
 
+    // ------------------------------------------------------------ drag & drop
+    Point _dragFrom;
+    DependencyObject? _dragSource;
+
+    void DragStart_MouseDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragFrom = e.GetPosition(this);
+        _dragSource = e.OriginalSource as DependencyObject;
+    }
+
+    void DragStart_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (_dragSource == null) return;
+        if (e.LeftButton != MouseButtonState.Pressed) { _dragSource = null; return; }
+        var p = e.GetPosition(this);
+        if (Math.Abs(p.X - _dragFrom.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(p.Y - _dragFrom.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+
+        var source = _dragSource;
+        _dragSource = null;
+        for (var d = source; d != null; d = ParentOf(d))
+        {
+            DataObject? data = null;
+            if (d is ListBoxItem { DataContext: MediaItemVM m }) data = new DataObject(TimelineControl.MediaFormat, m);
+            else if (d is Button { CommandParameter: string name } b && b.Command == _vm.AddEffectCommand)
+                data = new DataObject(TimelineControl.EffectFormat, name);
+            else if (d is Button { CommandParameter: string tr } tb && tb.Command == _vm.ApplyTransitionCommand)
+                data = new DataObject(TimelineControl.TransitionFormat, tr);
+            if (data == null) continue;
+            Mouse.Capture(null);      // so the button does not also "click"
+            DragDrop.DoDragDrop(d, data, DragDropEffects.Copy);
+            return;
+        }
+    }
+
+    static DependencyObject? ParentOf(DependencyObject d) =>
+        d is System.Windows.Media.Visual ? System.Windows.Media.VisualTreeHelper.GetParent(d) : LogicalTreeHelper.GetParent(d);
+
+    void Files_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Effects = DragDropEffects.Copy;
+        e.Handled = true;
+    }
+
+    void Files_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DataFormats.FileDrop) is string[] files) { e.Handled = true; _vm.DropFiles(files); }
+    }
+
     // ------------------------------------------------------------ keyboard
     void OnKeyDownHandler(object sender, KeyEventArgs e)
     {
@@ -176,6 +231,8 @@ public partial class MainWindow : Window
             case Key.S when ctrl && shift: _vm.SaveAsCommand.Execute(null); break;
             case Key.S when ctrl: _vm.SaveCommand.Execute(null); break;
             case Key.S: _vm.SplitCommand.Execute(null); break;
+            case Key.V when !ctrl: _vm.RazorTool = false; break;
+            case Key.C when !ctrl: _vm.RazorTool = true; break;
             case Key.O when ctrl: _vm.OpenCommand.Execute(null); break;
             case Key.N when ctrl: _vm.NewCommand.Execute(null); break;
             case Key.E when ctrl: _vm.ExportCommand.Execute(null); break;

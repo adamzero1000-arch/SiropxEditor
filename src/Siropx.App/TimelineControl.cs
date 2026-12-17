@@ -52,6 +52,7 @@ public sealed class TimelineControl : FrameworkElement
         Focusable = true;
         ClipToBounds = true;
         SnapsToDevicePixels = true;
+        AllowDrop = true;
     }
 
     public void Attach(MainViewModel vm)
@@ -258,6 +259,12 @@ public sealed class TimelineControl : FrameworkElement
             case HitPart.Body:
             case HitPart.LeftEdge:
             case HitPart.RightEdge:
+                if (_vm.RazorTool)
+                {
+                    _vm.SelectedTrack = hit.Track;
+                    _vm.CutAt(hit.Clip!, L.Snap(P, L.TimeOfX(pos.X), hit.Clip!, _vm.PlayheadTime, _vm.SnapEnabled));
+                    break;
+                }
                 _vm.SelectClip(hit.Clip);
                 _vm.SelectedTrack = hit.Track;
                 _dragClip = hit.Clip;
@@ -278,6 +285,7 @@ public sealed class TimelineControl : FrameworkElement
         if (_drag == Drag.None)
         {
             var h = L.HitTest(P, pos.X, pos.Y);
+            if (_vm.RazorTool && h.Part is HitPart.Body or HitPart.LeftEdge or HitPart.RightEdge) { Cursor = Cursors.Cross; return; }
             Cursor = h.Part is HitPart.LeftEdge or HitPart.RightEdge ? Cursors.SizeWE
                    : h.Part == HitPart.Body ? Cursors.SizeAll : Cursors.Arrow;
             return;
@@ -326,6 +334,42 @@ public sealed class TimelineControl : FrameworkElement
         bool moved = _moved;
         _drag = Drag.None; _dragClip = null; _moved = false;
         if (moved) _vm?.DragFinished();
+    }
+
+    // ------------------------------------------------------------------ drag & drop
+    public const string MediaFormat = "siropx.media", EffectFormat = "siropx.effect", TransitionFormat = "siropx.transition";
+
+    protected override void OnDragOver(DragEventArgs e)
+    {
+        base.OnDragOver(e);
+        if (e.Data.GetDataPresent(DataFormats.FileDrop)) return;   // the window imports files
+        e.Effects = DragDropEffects.None;
+        e.Handled = true;
+        if (_vm == null) return;
+        var pos = e.GetPosition(this);
+        if (e.Data.GetDataPresent(MediaFormat)) { if (pos.X >= _vm.Layout.HeaderWidth) e.Effects = DragDropEffects.Copy; }
+        else if (e.Data.GetDataPresent(EffectFormat) || e.Data.GetDataPresent(TransitionFormat))
+        { if (_vm.Layout.HitTest(_vm.Project, pos.X, pos.Y).Clip != null) e.Effects = DragDropEffects.Copy; }
+    }
+
+    protected override void OnDrop(DragEventArgs e)
+    {
+        base.OnDrop(e);
+        if (_vm == null || e.Data.GetDataPresent(DataFormats.FileDrop)) return;
+        e.Handled = true;
+        var pos = e.GetPosition(this);
+        var L = _vm.Layout; var P = _vm.Project;
+        if (e.Data.GetData(MediaFormat) is MediaItemVM item)
+        {
+            int ti = L.TrackIndexAtY(P, pos.Y);
+            _vm.DropMedia(item, ti >= 0 ? P.Tracks[ti] : null, L.TimeOfX(pos.X));
+            return;
+        }
+        var clip = L.HitTest(P, pos.X, pos.Y).Clip;
+        if (clip == null) return;
+        if (e.Data.GetData(EffectFormat) is string fx) _vm.DropEffect(clip, fx);
+        else if (e.Data.GetData(TransitionFormat) is string tr)
+            _vm.DropTransition(clip, tr, L.TimeOfX(pos.X) > clip.Start + clip.Duration / 2);
     }
 
     protected override void OnMouseWheel(MouseWheelEventArgs e)

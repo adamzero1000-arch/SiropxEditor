@@ -31,6 +31,64 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>(path of rendered preview file, timeline time it starts at)</summary>
     public event Action<string, double>? PreviewReady;
 
+    // ---------- timeline tool ----------
+    bool _razor;
+    public bool RazorTool { get => _razor; set { if (SetField(ref _razor, value)) Raise(nameof(SelectTool)); } }
+    public bool SelectTool { get => !_razor; set => RazorTool = !value; }
+
+    /// <summary>Razor tool: cut one clip at the clicked time.</summary>
+    public void CutAt(Clip c, double time)
+    {
+        var t = Project.TrackOf(c);
+        if (t == null || t.Locked) { Status = "That track is locked."; return; }
+        if (time <= c.Start + TimelineEditor.MinClip / 2 || time >= c.End - TimelineEditor.MinClip / 2) return;
+        Checkpoint();
+        if (Editor.Split(c, time) == null) return;
+        SelectClip(c);
+        NotifyTimeline();
+        Status = "Clip cut.";
+    }
+
+    /// <summary>A media item dragged from the bin and dropped on the timeline.</summary>
+    public void DropMedia(MediaItemVM item, Track? track, double time)
+    {
+        var m = item.Model;
+        if (m.Missing) { Status = "That media file is missing."; return; }
+        var want = m.HasVideo ? TrackKind.Video : TrackKind.Audio;
+        if (track == null || track.Kind != want || track.Locked) track = PickTrackFor(m);
+        if (track == null) { Status = "No unlocked track available."; return; }
+        // In / Out marks belong to the clip that is open in the source monitor
+        bool marked = ReferenceEquals(item, SelectedMedia);
+        Checkpoint();
+        var c = Editor.AddMediaClip(m, track, Math.Max(0, time), marked ? SourceIn : null, marked ? SourceOut : null);
+        SelectedTrack = track;
+        SelectClip(c);
+        NotifyTimeline();
+        Status = $"Added '{m.Name}' to {track.Name}.";
+    }
+
+    /// <summary>An effect dropped on a clip.</summary>
+    public void DropEffect(Clip c, string name)
+    {
+        if (Project.TrackOf(c) is not { Locked: false }) { Status = "That track is locked."; return; }
+        if (c.Kind != ClipKind.Media || Project.TrackOf(c)!.Kind != TrackKind.Video) { Status = "Video effects only work on video clips."; return; }
+        if (!Enum.TryParse<EffectType>(name, out var t)) return;
+        SelectClip(c);
+        SelectedClip!.AddEffect(t);
+        Status = $"Added {name}.";
+    }
+
+    /// <summary>A transition dropped on a clip: left half = start, right half = end.</summary>
+    public void DropTransition(Clip c, string name, bool atEnd)
+    {
+        if (Project.TrackOf(c) is not { Locked: false }) { Status = "That track is locked."; return; }
+        if (!Enum.TryParse<TransitionType>(name, out var t)) return;
+        SelectClip(c);
+        if (atEnd) SelectedClip!.TransitionOut = t; else SelectedClip!.TransitionIn = t;
+        NotifyTimeline();
+        Status = $"{name} added to the {(atEnd ? "end" : "start")} of the clip.";
+    }
+
     // ---------- lists for the UI ----------
     public Array TransitionTypes { get; } = Enum.GetValues(typeof(TransitionType));
     public Array Containers { get; } = Enum.GetValues(typeof(ContainerFormat));
@@ -462,8 +520,15 @@ public sealed class MainViewModel : ObservableObject
     // ---------- media ----------
     async Task ImportAsync()
     {
-        var files = _dlg.OpenFiles("Import media", MediaFilter);
-        if (files.Count == 0 || _media == null) return;
+        await ImportFilesAsync(_dlg.OpenFiles("Import media", MediaFilter));
+    }
+
+    /// <summary>Files dropped from Explorer.</summary>
+    public void DropFiles(IReadOnlyList<string> files) => RunSafe(() => ImportFilesAsync(files));
+
+    async Task ImportFilesAsync(IReadOnlyList<string> files)
+    {
+        if (files.Count == 0 || _media == null || IsBusy) return;
         IsBusy = true;
         try
         {
